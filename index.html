@@ -166,6 +166,30 @@
   .hint{font-size:12px;color:var(--mute);margin-top:8px}
   .stat-ok{color:var(--ok);display:inline-flex;align-items:center;gap:5px}.stat-bad{color:var(--danger);display:inline-flex;align-items:center;gap:5px}
   #login.modalbg{background:var(--navy)!important}
+  .tbtns{display:flex;gap:6px;margin-right:10px}
+  .tabs .tbtn{color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 10px;font-size:12px;background:none}
+  .tabs .tbtn:hover{color:#fff;background:rgba(255,255,255,.08)}
+  body.dark{--bg:#0B1A24;--card:#11222E;--ink:#E6EEF3;--mute:#93A8B6;--line:#24394A;--pale:#173041;--ms:#9FD3EA;color-scheme:dark}
+  body.dark input,body.dark select,body.dark textarea,body.dark button{background:#0F2230;color:var(--ink);border-color:var(--line)}
+  body.dark button:hover{background:#163042;border-color:#35506A}
+  body.dark .primary{background:var(--aqua);border-color:var(--aqua);color:#fff}
+  body.dark .primary:hover{background:#2AA6D6;border-color:#2AA6D6}
+  body.dark .tabs button,body.dark .tabs .tbtn{background:none}
+  body.dark .chip,body.dark .catchip,body.dark .tcard,body.dark .meet,body.dark .kcard,body.dark .ghost,body.dark #pop,body.dark #sheet,body.dark .modal,body.dark .pcard{background:var(--card);color:var(--ink);border-color:var(--line)}
+  body.dark .chip.on{background:var(--aqua);border-color:var(--aqua);color:#fff}
+  body.dark .kcol{background:#0E1F2B}
+  body.dark .drop{background:#0F2230;border-color:#2C4556}
+  body.dark .drow:hover,body.dark .mtop:hover{background:#142A39}
+  body.dark .badge,body.dark .pill,body.dark .mdate{background:#1B3547;color:#CFE3EE}
+  body.dark .pill.ver{background:#2C2440;color:#D3C6F0}body.dark .pill.late{background:#3A1C1C;color:#F3A9A9}body.dark .pill.okp{background:#16301F;color:#8FD3A8}
+  body.dark .dname{color:var(--ink)}
+  body.dark .netmsg{background:#2B2210;border-color:#6B5320;color:#F2D49A}
+  body.dark .icon-btn{background:none}body.dark .icon-btn:hover{background:#173041}
+  body.dark .del,body.dark .catchip button{background:none}
+  body.dark .cathead{background:#132836}
+  body.dark .bar.ms{box-shadow:0 0 0 2px var(--card)}
+  body.dark #wrap::-webkit-scrollbar-thumb{background:#2C4556}
+  body.dark .catchip input[type=text]{background:transparent}
 </style>
 </head>
 <body>
@@ -766,6 +790,116 @@ function editMeet(m){const n=!m;m=m||{date:new Date().toISOString().slice(0,10),
     try{if(n)await DB.collection("meetings").add(body);else await DB.doc("meetings/"+m.id).set(body);closeModal()}catch(e){writeErr(e)}};
 }
 document.querySelectorAll("i[data-i]").forEach(e=>e.outerHTML=I(e.dataset.i));
+// ===== Mode sombre / clair + traduction anglaise =====
+(function(){
+const MOON='<svg class="i" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const SUN='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+const GLOBE='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const LANG=get("se-lang")==="en"?"en":"fr";
+let dark=get("se-theme")==="dark";
+// boutons
+const bar=document.createElement("div");bar.className="tbtns";
+bar.innerHTML='<button id="themeBtn" class="tbtn"></button><button id="langBtn" class="tbtn"></button>';
+const who=document.getElementById("whoami");who.parentNode.insertBefore(bar,who);
+const tb=document.getElementById("themeBtn"),lb=document.getElementById("langBtn");
+function paintTheme(){document.body.classList.toggle("dark",dark);
+  tb.innerHTML=(dark?SUN:MOON)+"<span>"+(LANG==="en"?(dark?"Light mode":"Dark mode"):(dark?"Mode clair":"Mode sombre"))+"</span>";
+  tb.title=LANG==="en"?"Switch theme":"Changer de thème"}
+paintTheme();
+tb.onclick=()=>{dark=!dark;set("se-theme",dark?"dark":"light");paintTheme()};
+lb.innerHTML=GLOBE+"<span>"+(LANG==="en"?"Français":"English")+"</span>";
+lb.title=LANG==="en"?"Afficher le site en français":"Translate the site into English";
+lb.onclick=()=>{set("se-lang",LANG==="en"?"fr":"en");location.reload()};
+if(LANG!=="en")return;
+document.documentElement.lang="en";
+// dates en anglais
+const _d=Date.prototype.toLocaleDateString;
+Date.prototype.toLocaleDateString=function(l,o){return _d.call(this,l==="fr-FR"?"en-GB":l,o)};
+const D={
+"Planning":"Schedule","Documents":"Documents","Tâches":"Tasks","Produits":"Products","Équipe & réunions":"Team & meetings","Déconnexion":"Log out",
+"Début du projet":"Project start","Fin du projet":"Project end","Unité":"Unit","Jours":"Days","Semaines":"Weeks",
+"Espace projet réservé au groupe":"Project workspace reserved for the team","Mot de passe":"Password","Se connecter":"Log in",
+"Première connexion : créer mon mot de passe":"First time: create my password","ton.adresse@etudiants-esta.fr":"your.address@etudiants-esta.fr",
+"Catégories":"Categories","Catégorie":"Category","Nouvelle catégorie":"New category","Supprimer la catégorie":"Delete category",
+"Étape":"Step","Début (+)":"Start (+)","Durée":"Duration","Date début":"Start date","Date fin":"End date","Dépend de":"Depends on","Couleur":"Color",
+"— Sans catégorie":"— No category","Sans catégorie":"No category","Ajouter une étape":"Add a step","Ajouter un jalon":"Add a milestone","Nouvelle étape":"New step","Nouveau jalon":"New milestone",
+"Calculée automatiquement (début + durée)":"Calculated automatically (start + duration)","Un jalon n'a pas de durée":"A milestone has no duration","Jalon":"Milestone",
+"Choisir une couleur":"Choose a color","Couleurs prédéfinies":"Preset colors","Mes couleurs sauvegardées":"My saved colors","aucune pour l'instant":"none yet","Sauvegarder cette couleur":"Save this color","Supprimer":"Delete",
+"étapes":"steps","Durée totale :":"Total duration:","Fin prévue :":"Planned end:","Vue d'ensemble":"Overview","Vue détaillée":"Detailed view",
+"Aujourd'hui":"Today","Zoom":"Zoom","Glisse le fond du diagramme, ou utilise la barre de défilement / Maj + molette":"Drag the chart background, or use the scrollbar / Shift + mouse wheel",
+"Afficher le calendrier d'alternance":"Show the work-study calendar","Période en entreprise":"Company period","Partiels":"Exams",
+"Astuce : glisse une barre pour la déplacer, tire son bord droit pour changer la durée, clique dessus pour ouvrir sa fiche.":"Tip: drag a bar to move it, pull its right edge to change the duration, click it to open its card.",
+"Fiche de l'étape":"Step details","Nom":"Name","Responsable(s)":"Owner(s)","Tout le groupe":"Whole team","Statut":"Status","À faire":"To do","En cours":"In progress","Terminé":"Done","Bloqué":"Blocked",
+"Description / détails":"Description / details","Objectifs, livrables, remarques...":"Goals, deliverables, notes...","Enregistrer":"Save","Annuler":"Cancel","Modifier":"Edit",
+"Documents du projet":"Project documents","Choisir des fichiers":"Choose files","ou glisse-les ici · 50 Mo max par fichier (PDF, Word, Excel, PowerPoint, images, vidéos…)":"or drop them here · 50 MB max per file (PDF, Word, Excel, PowerPoint, images, videos…)",
+"Déposer":"Upload","Nom du lien (ex : Rapport Word partagé)":"Link name (e.g. Shared Word report)","https://… (Drive, OneDrive, Canva, Teams…)":"https://… (Drive, OneDrive, Canva, Teams…)","Ajouter un lien":"Add a link",
+"Catégorie du dépôt":"Upload category","Rechercher un document…":"Search a document…","Tous":"All","Rapports":"Reports","Présentations":"Presentations","Études":"Studies","Juridique":"Legal","Visuels":"Visuals","Comptes rendus":"Minutes","Autres":"Other",
+"Aucun document pour l'instant. Dépose le premier !":"No documents yet. Upload the first one!","Chargement des documents…":"Loading documents…","Documents inaccessibles pour le moment.":"Documents unavailable for now.",
+"Lien ajouté.":"Link added.","Fichiers déposés.":"Files uploaded.","Le lien doit commencer par https://":"The link must start with https://",
+"Le dépôt de fichiers n'est pas disponible pour ton accès : ajoute plutôt un lien.":"File upload isn't available for your access: add a link instead.",
+"Tableau des tâches":"Task board","Afficher":"Show","Mes tâches":"My tasks","Nouvelle tâche":"New task","Tâche":"Task",
+"Glisse les cartes d'une colonne à l'autre (ou change la colonne dans la fiche). Une tâche avec vérificateur passe par « À vérifier » avant d'être validée.":"Drag cards from one column to another (or change the column in the card). A task with a reviewer goes through “To review” before being approved.",
+"À vérifier":"To review","Valider":"Approve","À reprendre":"Send back","Titre":"Title","Description":"Description","Assignée à":"Assigned to","Vérificateur":"Reviewer","Échéance":"Due date","Priorité":"Priority","Colonne":"Column",
+"— Aucun":"— None","Basse":"Low","Normale":"Normal","Haute":"High","ex : Rédiger la partie étude de marché":"e.g. Write the market study section","Objectif, livrable attendu, ressources…":"Goal, expected deliverable, resources…",
+"Tâches inaccessibles pour le moment.":"Tasks unavailable for now.","Sans titre":"Untitled",
+"Nos produits & solutions":"Our products & solutions","Nouveau produit":"New product","Modifier le produit":"Edit product",
+"Présente chaque solution Second'Eau : visuel, promesse, fonctionnalités, cible, état d'avancement.":"Present each Second'Eau solution: visual, promise, features, target, progress.",
+"Présente chaque solution Second'eau : visuel, promesse, fonctionnalités, cible, état d'avancement.":"Present each Second'Eau solution: visual, promise, features, target, progress.",
+"Aucun produit encore. Clique sur « + Nouveau produit » pour présenter votre première solution.":"No products yet. Click “+ New product” to present your first solution.",
+"Produits inaccessibles pour le moment.":"Products unavailable for now.","Accroche / promesse":"Tagline / promise","Fonctionnalités clés (une par ligne)":"Key features (one per line)","Cible":"Target","Prix indicatif":"Indicative price","Visuel":"Visual",
+"Choisir une image":"Choose an image","Image refusée":"Image rejected","Envoi…":"Uploading…","Ajout d'image réservé aux éditeurs":"Image upload reserved for editors",
+"Idée":"Idea","En conception":"In design","Prototype":"Prototype","Prêt":"Ready","Sans nom":"Untitled",
+"ex : Kit de récupération des eaux grises":"e.g. Greywater recovery kit","ex : -30 % d'eau consommée sans changer vos habitudes":"e.g. -30% water use without changing your habits","ex : PME industrielles":"e.g. Industrial SMEs","ex : 4 900 € HT":"e.g. €4,900 excl. VAT",
+"L'équipe":"The team","Rôle (ex : chef de projet, marketing…)":"Role (e.g. project manager, marketing…)","Contact (mail, tél…)":"Contact (email, phone…)",
+"Réunions & décisions":"Meetings & decisions","Nouveau compte rendu":"New minutes","Compte rendu":"Minutes","Date":"Date","Réunion":"Meeting","ex : Point hebdo, réunion tuteur…":"e.g. Weekly check-in, tutor meeting…",
+"Présents":"Attendees","Notes / ordre du jour":"Notes / agenda","Décisions prises":"Decisions made","Actions à mener (qui / quoi / quand)":"Action items (who / what / when)","Notes":"Notes","Décisions":"Decisions","Actions à mener":"Action items",
+"Aucun compte rendu. Ajoute celui de votre prochaine réunion.":"No minutes yet. Add the ones from your next meeting.","Confirmer ?":"Confirm?",
+"Le planning partagé ne répond pas encore…":"The shared schedule isn't responding yet…","Synchronisation du planning interrompue.":"Schedule sync interrupted.",
+"Tu n'as pas les droits pour modifier l'espace partagé : reconnecte-toi.":"You don't have permission to edit the shared space: log in again.",
+"Espace de stockage plein : supprime d'anciens éléments.":"Storage full: delete old items.","Enregistrement impossible pour le moment, réessaie.":"Can't save right now, try again.",
+"Cette adresse ne fait pas partie du groupe Second'Eau.":"This address isn't part of the Second'Eau team.","Cette adresse ne fait pas partie du groupe.":"This address isn't part of the team.",
+"Mot de passe : 6 caractères minimum.":"Password: 6 characters minimum.","Connexion…":"Logging in…",
+"E-mail ou mot de passe incorrect (première fois ? clique sur « Créer mon mot de passe »).":"Wrong email or password (first time? click “Create my password”).",
+"Adresse pas encore confirmée : clique d'abord sur le lien reçu par mail.":"Address not confirmed yet: first click the link you received by email.",
+"Un mot de passe existe déjà pour cette adresse : utilise « Se connecter ».":"A password already exists for this address: use “Log in”.",
+"Compte créé. Ouvre le mail de confirmation reçu (vérifie les spams), clique sur le lien, puis reviens te connecter ici.":"Account created. Open the confirmation email (check spam), click the link, then come back and log in here.",
+"L'EAU, UNE FOIS DE PLUS":"WATER, ONCE MORE","Changer de thème":"Switch theme"};
+const R=[
+[/^Connecté : (.+)$/,m=>"Signed in: "+m[1]],
+[/^Aujourd'hui : (.+)$/,m=>"Today: "+m[1]],
+[/^(\d+) j de marge avant la fin du projet$/,m=>m[1]+" days of margin before the project end"],
+[/^Dépasse la fin du projet de (\d+) j$/,m=>"Exceeds the project end by "+m[1]+" days"],
+[/^(\d+) j$/,m=>m[1]+" d"],[/^(\d+) sem$/,m=>m[1]+" wk"],[/^· (\d+) (j|sem)$/,m=>"· "+m[1]+(m[2]==="j"?" d":" wk")],
+[/^(.+) \((\d+)\)$/,m=>D[m[1]]?D[m[1]]+" ("+m[2]+")":null],
+[/^Déposer (\d+) fichiers? dans « (.+) »$/,m=>"Upload "+m[1]+" file"+(m[1]>1?"s":"")+" to “"+(D[m[2]]||m[2])+"”"],
+[/^Envoi (\d+)\/(\d+) : (.+)…$/,m=>"Uploading "+m[1]+"/"+m[2]+": "+m[3]+"…"],
+[/^Erreur : (.+) dépasse 50 Mo.*$/,m=>"Error: "+m[1]+" exceeds 50 MB: upload it to a Drive and add the link."],
+[/^Erreur : (.+) : envoi impossible, réessaie\.$/,m=>"Error: "+m[1]+": upload failed, try again."],
+[/^Cette tâche doit être validée par (.+) : elle passe « À vérifier »\.$/,m=>"This task must be approved by "+m[1]+": it moves to “To review”."],
+[/^Validation requise par (.+) : la tâche passe « À vérifier »\.$/,m=>"Approval required from "+m[1]+": the task moves to “To review”."],
+[/^Seul (.+) \(vérificateur\) peut valider cette tâche\.$/,m=>"Only "+m[1]+" (reviewer) can approve this task."],
+[/^Validée par (.+) le (.+)$/,m=>"Approved by "+m[1]+" on "+m[2]],[/^Validée par (.+)$/,m=>"Approved by "+m[1]],
+[/^Création impossible : (.+)$/,m=>"Couldn't create account: "+m[1]],
+[/^Catégorie$/,()=>"Category"]];
+function tr(t){const k=t.replace(/\s+/g," ").trim();if(!k)return null;
+  if(D[k])return t.replace(k,D[k]);
+  for(const [re,f] of R){const m=k.match(re);if(m){const v=f(m);if(v)return t.replace(k,v)}}return null}
+function walk(root){
+  if(root.nodeType===3){const v=tr(root.nodeValue);if(v!==null&&v!==root.nodeValue)root.nodeValue=v;return}
+  if(root.nodeType!==1||root.tagName==="SCRIPT"||root.tagName==="STYLE")return;
+  for(const a of ["placeholder","title","alt"]){if(root.hasAttribute&&root.hasAttribute(a)){const v=tr(root.getAttribute(a));if(v!==null)root.setAttribute(a,v)}}
+  if(root.tagName==="TEXTAREA")return;
+  if(root.tagName==="INPUT"&&(root.type==="button"||root.type==="submit")){const v=tr(root.value);if(v)root.value=v}
+  for(const c of root.childNodes)walk(c)}
+try{document.getElementById("todaytxt").textContent="Today: "+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}
+try{if(typeof renderChart==="function")renderChart()}catch(e){}
+document.title=tr(document.title)||document.title.replace("Espace projet","Project workspace");
+walk(document.body);
+new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")walk(m.target);else{m.addedNodes.forEach(walk);if(m.type==="attributes")walk(m.target)}}})
+  .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title"]});
+})();
+
 </script>
 </body>
 </html>
