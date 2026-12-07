@@ -882,11 +882,22 @@ const R=[
 [/^Validée par (.+) le (.+)$/,m=>"Approved by "+m[1]+" on "+m[2]],[/^Validée par (.+)$/,m=>"Approved by "+m[1]],
 [/^Création impossible : (.+)$/,m=>"Couldn't create account: "+m[1]],
 [/^Catégorie$/,()=>"Category"]];
+const DV=new Set(Object.values(D));let TC={};try{TC=JSON.parse(get("se-tcache")||"{}")}catch(e){}
+Object.values(TC).forEach(v=>DV.add(v));const PEND={};let saveT;
+const NOMT=["Ugo","Clément","Théo","Kaïss","Lenny"];
+function isUser(n){const p=n.parentElement;if(!p||p.closest("header,#login,.dname,#whoami,.tick,.todaylbl,.endlbl,.mslbl,.avatar,.chip,.who,.tbtns,script,style"))return false;return !!p.closest("main,#modal,#sheet")}
+function dec(v){const e=document.createElement("textarea");e.innerHTML=v;return e.value}
+function fetchT(k){return fetch("https://api.mymemory.translated.net/get?langpair=fr|en&q="+encodeURIComponent(k)).then(r=>r.json()).then(j=>{let v=j&&j.responseData&&j.responseData.translatedText;
+  if(!v||/MYMEMORY|INVALID|QUERY LENGTH/i.test(v))v=k;v=dec(v);TC[k]=v;DV.add(v);clearTimeout(saveT);saveT=setTimeout(()=>set("se-tcache",JSON.stringify(TC)),400);return v}).catch(()=>null)}
+function mt(node){const t=node.nodeValue,k=t.replace(/\s+/g," ").trim();
+  if(k.length<2||!/[a-zA-ZÀ-ÿ]{2}/.test(k)||DV.has(k)||NOMT.includes(k)||/^https?:/.test(k)||/^[\d·\s]+(\s\S+)?$/.test(k))return;
+  if(TC[k]){if(TC[k]!==k)node.nodeValue=t.replace(k,TC[k]);return}
+  (PEND[k]=PEND[k]||fetchT(k)).then(v=>{if(v&&v!==k&&node.nodeValue.replace(/\s+/g," ").trim()===k)node.nodeValue=node.nodeValue.replace(k,v)})}
 function tr(t){const k=t.replace(/\s+/g," ").trim();if(!k)return null;
   if(D[k])return t.replace(k,D[k]);
   for(const [re,f] of R){const m=k.match(re);if(m){const v=f(m);if(v)return t.replace(k,v)}}return null}
 function walk(root){
-  if(root.nodeType===3){const v=tr(root.nodeValue);if(v!==null&&v!==root.nodeValue)root.nodeValue=v;return}
+  if(root.nodeType===3){const v=tr(root.nodeValue);if(v!==null){DV.add(v.replace(/\s+/g," ").trim());if(v!==root.nodeValue)root.nodeValue=v}else if(isUser(root))mt(root);return}
   if(root.nodeType!==1||root.tagName==="SCRIPT"||root.tagName==="STYLE")return;
   for(const a of ["placeholder","title","alt"]){if(root.hasAttribute&&root.hasAttribute(a)){const v=tr(root.getAttribute(a));if(v!==null)root.setAttribute(a,v)}}
   if(root.tagName==="TEXTAREA")return;
